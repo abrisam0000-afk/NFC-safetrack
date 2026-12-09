@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeTrack 360 — Emergency Medical & SOS ID</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #273549;
+      --accent: #f97316;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --success: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 32px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title h1 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-title span {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .edit-btn {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Alert Banner */
+    .sos-banner {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.25);
+    }
+
+    .sos-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sos-header span {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .blood-pill {
+      background: #fff;
+      color: #dc2626;
+      font-weight: 900;
+      font-size: 16px;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .identity-main h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .identity-main p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+      font-family: monospace;
+    }
+
+    .sos-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-action {
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-call {
+      background: #fff;
+      color: #b91c1c;
+    }
+
+    .btn-gps {
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .field-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .field-value {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .alert-highlight {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .alert-highlight .field-value {
+      color: #fca5a5;
+    }
+
+    /* Emergency Contacts */
+    .contact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .contact-info strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .contact-info span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .call-chip {
+      background: var(--success);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    /* Edit Form */
+    .hidden {
+      display: none !important;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-save {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      background: var(--surface-light);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">NFC 360</div>
+        <div class="brand-title">
+          <h1>SafeTrack 360</h1>
+          <span>Zero-Battery Emergency ID</span>
+        </div>
+      </div>
+      <button class="edit-btn" id="toggleEditBtn">Edit Profile</button>
+    </div>
+
+    <!-- VIEW MODE -->
+    <div id="viewMode" style="display:flex; flex-direction:column; gap:14px;">
+      <!-- Primary Identity & SOS Card -->
+      <div class="sos-banner">
+        <div class="sos-header">
+          <span>Emergency Medical Profile</span>
+          <div class="blood-pill" id="dispBlood">O+</div>
+        </div>
+        <div class="identity-main">
+          <h2 id="dispName">Ahmad Danial Bin Zulkifli</h2>
+          <p id="dispIC">IC: 040815-09-5123</p>
+        </div>
+        <div class="sos-actions">
+          <a href="tel:999" class="btn-action btn-call">Call 999 (MERS)</a>
+          <button class="btn-action btn-gps" id="shareLocationBtn">Share GPS via WhatsApp</button>
+        </div>
+      </div>
+
+      <!-- Critical Medical Info -->
+      <div class="card">
+        <div class="card-title">Critical Medical Information</div>
+        <div class="info-grid">
+          <div class="field alert-highlight">
+            <div class="field-label">Allergies</div>
+            <div class="field-value" id="dispAllergies">Penicillin, Seafood (Prawns)</div>
+          </div>
+          <div class="field">
+            <div class="field-label">Chronic Medical Conditions</div>
+            <div class="field-value" id="dispConditions">Mild Bronchial Asthma</div>
+          </div>
+          <div class="field">
+            <div class="field-label">Current Medications & Carry Location</div>
+            <div class="field-value" id="dispMeds">Salbutamol Inhaler — Inside SafeTrack Pod #1 (Red Cap) & Front Backpack Pocket</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Contacts -->
+      <div class="card">
+        <div class="card-title">Emergency Contacts</div>
+        <div class="contact-row">
+          <div class="contact-info">
+            <strong id="dispContact1Name">Zulkifli Bin Hassan (Father)</strong>
+            <span id="dispContact1Phone">+60 12-489 7721</span>
+          </div>
+          <a id="callContact1" href="tel:+60124897721" class="call-chip">Call</a>
+        </div>
+        <div class="contact-row">
+          <div class="contact-info">
+            <strong id="dispContact2Name">Noraini Binti Ismail (Mother)</strong>
+            <span id="dispContact2Phone">+60 19-512 3304</span>
+          </div>
+          <a id="callContact2" href="tel:+60195123304" class="call-chip">Call</a>
+        </div>
+      </div>
+
+      <!-- Hospital & Drop-off Location -->
+      <div class="card">
+        <div class="card-title">Hospital & Home / Drop-Off Details</div>
+        <div class="info-grid">
+          <div class="field">
+            <div class="field-label">Preferred Hospital</div>
+            <div class="field-value" id="dispHospital">Hospital Tuanku Fauziah, Kangar, Perlis</div>
+          </div>
+          <div class="field">
+            <div class="field-label">Home / Safe Drop-Off Address</div>
+            <div class="field-value" id="dispAddress">No. 14, Taman Sena Indah, 01000 Kangar, Perlis</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT MODE -->
+    <form id="editMode" class="card hidden">
+      <div class="card-title">Update Owner & Medical Details</div>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="inName" required />
+      </div>
+
+      <div class="form-group">
+        <label>IC Number</label>
+        <input type="text" id="inIC" required />
+      </div>
+
+      <div class="form-group">
+        <label>Blood Type</label>
+        <select id="inBlood">
+          <option>O+</option><option>O-</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Allergies</label>
+        <input type="text" id="inAllergies" />
+      </div>
+
+      <div class="form-group">
+        <label>Chronic Medical Conditions</label>
+        <input type="text" id="inConditions" />
+      </div>
+
+      <div class="form-group">
+        <label>Current Medications & Carry Locations</label>
+        <textarea id="inMeds" rows="2"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Emergency Contact 1 (Name & Relationship)</label>
+        <input type="text" id="inContact1Name" />
+      </div>
+
+      <div class="form-group">
+        <label>Emergency Contact 1 Phone</label>
+        <input type="tel" id="inContact1Phone" />
+      </div>
+
+      <div class="form-group">
+        <label>Emergency Contact 2 (Name & Relationship)</label>
+        <input type="text" id="inContact2Name" />
+      </div>
+
+      <div class="form-group">
+        <label>Emergency Contact 2 Phone</label>
+        <input type="tel" id="inContact2Phone" />
+      </div>
+
+      <div class="form-group">
+        <label>Preferred Hospital</label>
+        <input type="text" id="inHospital" />
+      </div>
+
+      <div class="form-group">
+        <label>Home / Drop-Off Address</label>
+        <textarea id="inAddress" rows="2"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-save">Save Profile</button>
+        <button type="button" class="btn-reset" id="resetDemoBtn">Reset Demo</button>
+      </div>
+    </form>
+
+    <div class="footer-note">
+      SafeTrack 360 Prototype • Tap NFC Tag or Scan QR for Instant Access
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "safetrack360_profile_v1";
+
+    const defaultProfile = {
+      name: "Ahmad Danial Bin Zulkifli",
+      ic: "040815-09-5123",
+      blood: "O+",
+      allergies: "Penicillin, Seafood (Prawns)",
+      conditions: "Mild Bronchial Asthma",
+      meds: "Salbutamol Inhaler — Inside SafeTrack Pod #1 (Red Cap) & Front Backpack Pocket",
+      contact1Name: "Zulkifli Bin Hassan (Father)",
+      contact1Phone: "+60 12-489 7721",
+      contact2Name: "Noraini Binti Ismail (Mother)",
+      contact2Phone: "+60 19-512 3304",
+      hospital: "Hospital Tuanku Fauziah, Kangar, Perlis",
+      address: "No. 14, Taman Sena Indah, 01000 Kangar, Perlis"
+    };
+
+    function loadProfile() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : { ...defaultProfile };
+    }
+
+    function renderProfile(data) {
+      document.getElementById("dispName").textContent = data.name;
+      document.getElementById("dispIC").textContent = "IC: " + data.ic;
+      document.getElementById("dispBlood").textContent = data.blood;
+      document.getElementById("dispAllergies").textContent = data.allergies || "None declared";
+      document.getElementById("dispConditions").textContent = data.conditions || "None declared";
+      document.getElementById("dispMeds").textContent = data.meds || "None carried";
+
+      document.getElementById("dispContact1Name").textContent = data.contact1Name;
+      document.getElementById("dispContact1Phone").textContent = data.contact1Phone;
+      document.getElementById("callContact1").href = "tel:" + data.contact1Phone.replace(/\s+/g, "");
+
+      document.getElementById("dispContact2Name").textContent = data.contact2Name;
+      document.getElementById("dispContact2Phone").textContent = data.contact2Phone;
+      document.getElementById("callContact2").href = "tel:" + data.contact2Phone.replace(/\s+/g, "");
+
+      document.getElementById("dispHospital").textContent = data.hospital;
+      document.getElementById("dispAddress").textContent = data.address;
+
+      // Populate edit inputs
+      document.getElementById("inName").value = data.name;
+      document.getElementById("inIC").value = data.ic;
+      document.getElementById("inBlood").value = data.blood;
+      document.getElementById("inAllergies").value = data.allergies;
+      document.getElementById("inConditions").value = data.conditions;
+      document.getElementById("inMeds").value = data.meds;
+      document.getElementById("inContact1Name").value = data.contact1Name;
+      document.getElementById("inContact1Phone").value = data.contact1Phone;
+      document.getElementById("inContact2Name").value = data.contact2Name;
+      document.getElementById("inContact2Phone").value = data.contact2Phone;
+      document.getElementById("inHospital").value = data.hospital;
+      document.getElementById("inAddress").value = data.address;
+    }
+
+    const viewMode = document.getElementById("viewMode");
+    const editMode = document.getElementById("editMode");
+    const toggleBtn = document.getElementById("toggleEditBtn");
+
+    toggleBtn.addEventListener("click", () => {
+      const isEditing = !editMode.classList.contains("hidden");
+      if (isEditing) {
+        editMode.classList.add("hidden");
+        viewMode.classList.remove("hidden");
+        toggleBtn.textContent = "Edit Profile";
+      } else {
+        viewMode.classList.add("hidden");
+        editMode.classList.remove("hidden");
+        toggleBtn.textContent = "Cancel";
+      }
+    });
+
+    editMode.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const updated = {
+        name: document.getElementById("inName").value,
+        ic: document.getElementById("inIC").value,
+        blood: document.getElementById("inBlood").value,
+        allergies: document.getElementById("inAllergies").value,
+        conditions: document.getElementById("inConditions").value,
+        meds: document.getElementById("inMeds").value,
+        contact1Name: document.getElementById("inContact1Name").value,
+        contact1Phone: document.getElementById("inContact1Phone").value,
+        contact2Name: document.getElementById("inContact2Name").value,
+        contact2Phone: document.getElementById("inContact2Phone").value,
+        hospital: document.getElementById("inHospital").value,
+        address: document.getElementById("inAddress").value
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      renderProfile(updated);
+      editMode.classList.add("hidden");
+      viewMode.classList.remove("hidden");
+      toggleBtn.textContent = "Edit Profile";
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderProfile(defaultProfile);
+      editMode.classList.add("hidden");
+      viewMode.classList.remove("hidden");
+      toggleBtn.textContent = "Edit Profile";
+    });
+
+    document.getElementById("shareLocationBtn").addEventListener("click", () => {
+      const data = loadProfile();
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported on this browser.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const mapsLink = `https://maps.google.com/?q=${latitude},${longitude}`;
+          const msg = encodeURIComponent(
+            `EMERGENCY ALERT (SafeTrack 360)\nName: ${data.name}\nBlood Type: ${data.blood}\nLocation: ${mapsLink}`
+          );
+          window.open(`https://wa.me/?text=${msg}`, "_blank");
+        },
+        () => {
+          alert("Please allow location permission to share GPS coordinates.");
+        }
+      );
+    });
+
+    renderProfile(loadProfile());
+  </script>
+</body>
+</html>
